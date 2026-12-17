@@ -5,27 +5,38 @@ library(R2jags)
 data_gopher<-gopher
 
 #-- glm avec effet lineaire de la prévalence sur shell numbers
+# et un effet aléatoire Site sur l'ordonnée à l'origine
+
 m1 <- function(){
   for(i in 1:n){
     y[i] ~ dpois(lambda[i])
-    log(lambda[i]) <- logA[i] + a0 + a1 * x[i]
+    log(lambda[i]) <- logA[i] + a0[site[i]] + a1 * x[i]
   }
-  a0 ~ dnorm(0, 1/10^2)
   a1 ~ dnorm(0, 1/10^2)
+  for(j in 1:nbsite){
+    a0[j] ~ dnorm(mu.a0, tau.a0)
+  }
+  mu.a0 ~ dnorm(0, 1/10^2)
+  tau.a0 <- 1 / (sd.a0 * sd.a0)
+  sd.a0 ~ dunif(0,100)
 }
+
+data_gopher$Site <- as.numeric(factor(data_gopher$Site))
 
 datax_1 <- list(n = nrow(data_gopher),
               y = data_gopher$shells,
-              x = (data_gopher$prev - mean(data_gopher$prev))/sd(data_gopher$prev),
-              logA = log(data_gopher$Area)) # offset
+              x = (data_gopher$prev - mean(data_gopher$prev))/sd(data_gopher$prev), # on scale la prévalence
+              logA = log(data_gopher$Area), # offset
+              site = data_gopher$Site,
+              nbsite = max(data_gopher$Site)) 
 
 
-init1 <- list(a0 = -3, a1 = -0.5)
-init2 <- list(a0 =  0, a1 =  0)
-init3 <- list(a0 =  3, a1 =  0.5)
+init1 <- list(mu.a0 = -3, a1 = -0.5, sd.a0 = 0.5)
+init2 <- list(mu.a0 =  0, a1 =  0,   sd.a0 = 2)
+init3 <- list(mu.a0 =  3, a1 =  0.5, sd.a0 = 10)
 inits <- list(init1, init2, init3)
 
-params <- c("a0", "a1")
+params <- c("mu.a0", "a1", "sd.a0")
 
 mod1 <- jags(data = datax_1,
              inits = inits,
@@ -34,7 +45,7 @@ mod1 <- jags(data = datax_1,
              n.chains = 3,
              n.iter = 6000,
              n.burnin = 3000,
-             n.thin = 3)
+             n.thin = 1)
 
 mod1
 
