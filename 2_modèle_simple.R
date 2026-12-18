@@ -2,6 +2,8 @@
 
 library(R2jags)
 
+set.seed(123)
+
 data_gopher<-gopher
 
 #-- glm avec effet lineaire de la prévalence sur shell numbers
@@ -27,20 +29,20 @@ datax_1 <- list(n = nrow(data_gopher),
               y = data_gopher$shells,
               x = (data_gopher$prev - mean(data_gopher$prev))/sd(data_gopher$prev), # on scale la prévalence
               logA = log(data_gopher$Area), # offset
-              site = data_gopher$Site,
+              site = data_gopher$Site, # random effect
               nbsite = max(data_gopher$Site)) 
 
 
-init1 <- list(mu.a0 = -3, a1 = -0.5, sd.a0 = 0.5)
-init2 <- list(mu.a0 =  0, a1 =  0,   sd.a0 = 2)
-init3 <- list(mu.a0 =  3, a1 =  0.5, sd.a0 = 10)
-inits <- list(init1, init2, init3)
+init1_1 <- list(mu.a0 = -3, a1 = -0.5)
+init1_2 <- list(mu.a0 =  0, a1 =  0)
+init1_3 <- list(mu.a0 =  3, a1 =  0.5)
+inits1 <- list(init1_1, init1_2, init1_3)
 
-params <- c("mu.a0", "a1", "sd.a0")
+params1 <- c("mu.a0", "a1", "sd.a0")
 
 mod1 <- jags(data = datax_1,
-             inits = inits,
-             parameters.to.save = params,
+             inits = inits1,
+             parameters.to.save = params1,
              model.file = m1,
              n.chains = 3,
              n.iter = 6000,
