@@ -14,15 +14,20 @@ m0 <- function(){
   sd.a0 ~ dunif(0, 100)
 }
 
-# mêmes données que pour m1 (x ne sera simplement pas utilisé)
-init0_1 <- list(mu.a0 = -3, sd.a0 = 0.5)
-init0_2 <- list(mu.a0 =  0, sd.a0 = 2)
-init0_3 <- list(mu.a0 =  3, sd.a0 = 10)
+datax_0 <- list(n = nrow(data_gopher),
+                y = data_gopher$shells,
+                logA = log(data_gopher$Area), # offset
+                site = data_gopher$Site, # random effect
+                nbsite = max(data_gopher$Site))
+
+init0_1 <- list(mu.a0 = -3)
+init0_2 <- list(mu.a0 =  0)
+init0_3 <- list(mu.a0 =  3)
 inits0 <- list(init0_1, init0_2, init0_3)
 
 params0 <- c("mu.a0", "sd.a0")
 
-mod0 <- jags(data = datax_1,
+mod0 <- jags(data = datax_0,
              inits = inits0,
              parameters.to.save = params0,
              model.file = m0,
@@ -34,7 +39,91 @@ mod0 <- jags(data = datax_1,
 mod0
 traceplot(mod0)
 
-## 
+## modèle catégoriel : effet high vs low prévalence + effet aléatoire site
 
-# comparaison des DIC
-c(DIC_m0 = mod0$BUGSoutput$DIC, DIC_m1 = mod1$BUGSoutput$DIC)
+m2 <- function(){
+  for(i in 1:n){
+    y[i] ~ dpois(lambda[i])
+    log(lambda[i]) <- logA[i] + a0[site[i]] + a2 * H[i]
+  }
+  a2 ~ dnorm(0, 1/10^2)
+  for(j in 1:nbsite){
+    a0[j] ~ dnorm(mu.a0, tau.a0)
+  }
+  mu.a0 ~ dnorm(0, 1/10^2)
+  tau.a0 <- 1 / (sd.a0 * sd.a0)
+  sd.a0 ~ dunif(0, 100)
+}
+
+datax_2 <- list(n = nrow(data_gopher),
+                y = data_gopher$shells,
+                H = as.numeric(data_gopher$prev >= 25),
+                logA = log(data_gopher$Area), # offset
+                site = data_gopher$Site, # random effect
+                nbsite = max(data_gopher$Site)) 
+
+init2_1 <- list(mu.a0 = -3, a2 = -0.5)
+init2_2 <- list(mu.a0 =  0, a2 =  0)
+init2_3 <- list(mu.a0 =  3, a2 =  0.5)
+inits2 <- list(init2_1, init2_2, init2_3)
+
+params1 <- c("mu.a0", "a2", "sd.a0")
+
+mod2 <- jags(data = datax_2,
+             inits = inits2,
+             parameters.to.save = c("mu.a0", "a2", "sd.a0"),
+             model.file = m2,
+             n.chains = 3, 
+             n.iter = 6000, 
+             n.burnin = 3000, 
+             n.thin = 1)
+
+mod2
+traceplot(mod2)
+
+## modele trois avec la densité en effet fixe
+
+m3 <- function(){
+  for(i in 1:n){
+    y[i] ~ dpois(lambda[i])
+    log(lambda[i]) <- logA[i] + a0[site[i]] + a1 * x[i] + a3 * D[i]
+  }
+  a1 ~ dnorm(0, 1/10^2)
+  a3 ~ dnorm(0, 1/10^2)
+  for(j in 1:nbsite){
+    a0[j] ~ dnorm(mu.a0, tau.a0)
+  }
+  mu.a0 ~ dnorm(0, 1/10^2)
+  tau.a0 <- 1 / (sd.a0 * sd.a0)
+  sd.a0 ~ dunif(0, 100)
+}
+
+datax_3 <- list(n = nrow(data_gopher),
+                y = data_gopher$shells,
+                x = as.numeric(scale(data_gopher$prev)),
+                D = as.numeric(scale(data_gopher$density)),   # densité standardisée
+                logA   = log(data_gopher$Area),                    # offset
+                site   = data_gopher$Site,
+                nbsite = max(data_gopher$Site))
+
+init3_1 <- list(mu.a0 = -3, a1 = -0.5, a3 = -0.5)
+init3_2 <- list(mu.a0 =  0, a1 =  0,   a3 =  0)
+init3_3 <- list(mu.a0 =  3, a1 =  0.5, a3 =  0.5)
+inits3 <- list(init3_1, init3_2, init3_3)
+
+params3 <- c("mu.a0", "a1", "a3", "sd.a0")
+
+mod3 <- jags(data = datax_3, 
+             inits = inits3,
+             parameters.to.save = params3,
+             model.file = m3,
+             n.chains = 3, 
+             n.iter = 6000, 
+             n.burnin = 3000, 
+             n.thin = 1)
+mod3
+traceplot(mod3)
+
+## comparaison des DICs
+
+c(DIC_m0 = mod0$BUGSoutput$DIC, DIC_m1 = mod1$BUGSoutput$DIC, DIC_m2 = mod2$BUGSoutput$DIC, DIC_m3 = mod3$BUGSoutput$DIC)
