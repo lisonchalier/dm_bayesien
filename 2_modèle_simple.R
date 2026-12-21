@@ -1,4 +1,4 @@
-## ajustement d'un modèle simple
+## 2) Fitting a simple model
 
 library(R2jags)
 
@@ -6,8 +6,8 @@ set.seed(123)
 
 data_gopher<-gopher
 
-#-- glm avec effet lineaire de la prévalence sur shell numbers
-# et un effet aléatoire Site sur l'ordonnée à l'origine
+#-- GLM with a linear effect of prevalence on shell numbers
+# and a random Site effect on the intercept
 
 m1 <- function(){
   for(i in 1:n){
@@ -23,12 +23,13 @@ m1 <- function(){
   sd.a0 ~ dunif(0,100)
 }
 
+# We convert the sites into numbers so that JAGS has a numerical index to take the random effect into account
 data_gopher$Site <- as.numeric(factor(data_gopher$Site))
 
 datax_1 <- list(n = nrow(data_gopher),
               y = data_gopher$shells,
-              x = (data_gopher$prev - mean(data_gopher$prev))/sd(data_gopher$prev), # on scale la prévalence
-              logA = log(data_gopher$Area), # offset
+              x = (data_gopher$prev - mean(data_gopher$prev))/sd(data_gopher$prev), # we scale the prevalence
+              logA = log(data_gopher$Area), # we set offset
               site = data_gopher$Site, # random effect
               nbsite = max(data_gopher$Site)) 
 
