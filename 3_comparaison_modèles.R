@@ -1,6 +1,7 @@
-## comparaison de modèles
+## 3) Model comparison :
 
-# modèle nul : offset + intercept aléatoire par site, sans effet de la prévalence
+# null model: offset + random intercept by site, with no effect of prevalence
+
 m0 <- function(){
   for(i in 1:n){
     y[i] ~ dpois(lambda[i])
@@ -39,7 +40,7 @@ mod0 <- jags(data = datax_0,
 mod0
 traceplot(mod0)
 
-## modèle catégoriel : effet high vs low prévalence + effet aléatoire site
+## Categorical model: high vs low prevalence effect + site random effect
 
 m2 <- function(){
   for(i in 1:n){
@@ -81,7 +82,7 @@ mod2 <- jags(data = datax_2,
 mod2
 traceplot(mod2)
 
-## modele trois avec la densité en effet fixe
+## Model with density set as a fixed effect
 
 m3 <- function(){
   for(i in 1:n){
@@ -124,6 +125,6 @@ mod3 <- jags(data = datax_3,
 mod3
 traceplot(mod3)
 
-## comparaison des DICs
+## DICs comparison
 
 c(DIC_m0 = mod0$BUGSoutput$DIC, DIC_m1 = mod1$BUGSoutput$DIC, DIC_m2 = mod2$BUGSoutput$DIC, DIC_m3 = mod3$BUGSoutput$DIC)
