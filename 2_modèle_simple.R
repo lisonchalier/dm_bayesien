@@ -2,8 +2,6 @@
 
 library(R2jags)
 
-set.seed(123)
-
 data_gopher<-gopher
 
 #-- GLM with a linear effect of prevalence on shell numbers
@@ -40,6 +38,8 @@ init1_3 <- list(mu.a0 =  3, a1 =  0.5)
 inits1 <- list(init1_1, init1_2, init1_3)
 
 params1 <- c("mu.a0", "a1", "sd.a0")
+
+set.seed(123)
 
 mod1 <- jags(data = datax_1,
              inits = inits1,
