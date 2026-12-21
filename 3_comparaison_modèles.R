@@ -28,6 +28,8 @@ inits0 <- list(init0_1, init0_2, init0_3)
 
 params0 <- c("mu.a0", "sd.a0")
 
+set.seed(123)
+
 mod0 <- jags(data = datax_0,
              inits = inits0,
              parameters.to.save = params0,
@@ -69,6 +71,8 @@ init2_3 <- list(mu.a0 =  3, a2 =  0.5)
 inits2 <- list(init2_1, init2_2, init2_3)
 
 params1 <- c("mu.a0", "a2", "sd.a0")
+
+set.seed(123)
 
 mod2 <- jags(data = datax_2,
              inits = inits2,
@@ -113,6 +117,8 @@ init3_3 <- list(mu.a0 =  3, a1 =  0.5, a3 =  0.5)
 inits3 <- list(init3_1, init3_2, init3_3)
 
 params3 <- c("mu.a0", "a1", "a3", "sd.a0")
+
+set.seed(123)
 
 mod3 <- jags(data = datax_3, 
              inits = inits3,
