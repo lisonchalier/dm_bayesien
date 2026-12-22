@@ -1,4 +1,4 @@
-## distribution posterieure apres selection de modeles
+## 4) Posterior distribution following model selection
 
 # compute posterior mean
 apply(mod1$BUGSoutput$sims.matrix, 2, mean)
