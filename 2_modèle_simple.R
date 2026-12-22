@@ -52,3 +52,8 @@ mod1
 
 # traceplot
 traceplot(mod1)
+
+## Model m1 converged well: all Gelman-Rubin statistics were below 1.1 (maximum 1.02, for sd.a0)
+# and the trace plots showed well-mixed chains. 
+# Effective sample sizes were adequate for a1 and mu.a0 (about 870 and 1,000) but lower for sd.a0 (about 200), 
+# which is expected for a variance parameter estimated from only 10 sites.
