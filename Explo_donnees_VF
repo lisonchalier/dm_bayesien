@@ -1,0 +1,199 @@
+
+# Devoir de l'UE HAB904B Approches bayésiennes de la variabilité 
+
+# Camille Arderius et Lison Chalier
+
+# Article : Ozgul et al. (2009), Upper respiratory tract disease, force of infection, and 
+# effects on survival of gopher tortoises, publié dans Ecological Applications
+
+
+# Question : Le nombre de carapaces fraîches (moins de 40 mois d'ancienneté) 
+# retrouvées augmente-t-il avec la séroprévalence de la maladie URTD dans une 
+# population de tortues ?
+
+
+# 1. IMPORTATION ET EXPLORATION ----
+
+
+library(readr)
+library(dplyr)
+library(skimr)
+library(ggplot2)
+library(tidyverse)
+
+# Importation
+
+df <- read_delim("C:/Users/camar/OneDrive/aEtudes Montpellier/2026-2027/Bayesien/projet3/gopher.csv", 
+                 delim = ";", escape_double = FALSE, trim_ws = TRUE)
+
+# Nettoyage du nom de la première colonne
+names(df)[1] <- "Site"
+
+View(df)
+
+# Vérification
+str(df)
+head(df)
+summary(df)
+
+# Conversion des variables
+df$Site <- as.factor(df$Site)
+df$type <- as.factor(df$type)
+df$year <- as.factor(df$year)
+df$shells <- as.factor(df$shells)
+
+
+
+# Nombre d'observations et valeurs manquantes
+nrow(df)
+colSums(is.na(df)) # il n'y a pas de valeurs manquantes
+
+# Statistiques descriptives
+
+df |>
+  summarise(
+    moyenne_shells = mean(shells),
+    ecart_type_shells = sd(shells),
+    min_shells = min(shells),
+    max_shells = max(shells),
+    moyenne_prev = mean(prev),
+    ecart_type_prev = sd(prev),
+    moyenne_area = mean(Area),
+    moyenne_density = mean(density))
+
+
+# Par année
+
+df |>
+  group_by(year) |>
+  summarise(
+    n = n(),
+    mean_shells = mean(shells),
+    sd_shells = sd(shells),
+    median_shells = median(shells),
+    mean_prev = mean(prev),
+    sd_prev = sd(prev),
+    median_prev = median(prev)
+  )
+
+
+# Par site 
+df |>
+  group_by(Site) |>
+  summarise(
+    total_shells = sum(shells),
+    mean_shells = mean(shells),
+    mean_prev = mean(prev),
+    min_prev = min(prev),
+    max_prev = max(prev)
+  ) |>
+  arrange(desc(total_shells))
+
+
+# On a :
+# 10 sites
+# 3 années (2004, 2005 et 2006)
+# 30 observations au total
+# Une observation pour chaque combinaison site-année
+
+# Au sein d'un même site, l'aire et la densité sont des constantes
+
+
+
+# Nombre de carapaces par site et par année
+
+ggplot(df, aes(x = Site, y = shells, fill = year)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Nombre de carapaces par site et par année",
+    x = "Site",
+    y = "Nombre de carapaces",
+    fill = "Année"
+  ) +
+  scale_y_discrete(breaks = seq(0, 9, 1))+
+  theme_bw()
+
+
+# Prévalence par site et par année
+
+prev_resume <- df |> 
+  select(-shells, -type, -Area, -density) |> 
+  pivot_wider(
+    names_from = year,      
+    values_from = prev)
+
+print(prev_resume)
+
+# On observe que : 
+# - CF présente une prévalence constamment élevée, supérieure à 70 %.
+# - BS, FE et Ord présentent une prévalence très faible.
+# - Certains sites présentent des variations importantes entre les années. C'est notamment le cas de FC et Old.
+# - La prévalence de Cent diminue fortement entre 2005 et 2006.
+
+
+# Représentation graphique de l'évolution de la prévalence par site
+
+df$year <- as.integer(as.character(df$year))
+
+ggplot(df, aes(
+  x = year,
+  y = prev,
+  group = Site,
+  color = Site
+)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.5) +
+  scale_x_continuous(breaks = 2004:2006) +
+  labs(
+    title = "Evolution de la prévalence par site",
+    x = "Année",
+    y = "Prévalence (%)",
+    color = "Site"
+  ) +
+  theme_bw()
+
+
+# Relation entre carapace et prévalence
+
+library(ggpmisc)
+df$shells <- as.integer(as.character(df$shells))
+
+ggplot(df, aes(x = prev, y = shells)) +
+  geom_point(aes(color = Site), size = 3) +
+  geom_smooth(
+    aes(group = 1),
+    method = "lm",
+    se = TRUE,
+    color = "black"
+  ) +
+  stat_poly_eq(use_label("eq"))+
+  labs(
+    title = "Relation entre prévalence et nombre de carapaces",
+    x = "Prévalence (%)",
+    y = "Nombre de carapaces fraîches",
+    color = "Site"
+  ) +
+  theme_bw()
+
+
+# Les données suggèrent une relation positive entre la prévalence et le nombre 
+# de carapace même si la dispersion est élevée. l'intervalle de confiance à 95%
+# de la pente de la droite est assez large, surtout pour les valeurs
+# supérieures à 40%
+
+
+
+# Exploration de la corrélation entre prévalence et nombre de carapaces 
+# au sein d'un même site
+
+cor_site <- df |>
+  group_by(Site) |>
+  summarise(
+    correlation = cor(prev, shells),
+    .groups = "drop"
+  )
+
+cor_site
+
+
+
