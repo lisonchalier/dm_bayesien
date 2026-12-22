@@ -2,9 +2,7 @@
 
 library(R2jags)
 
-data_gopher<-gopher
-
-#-- GLM with a linear effect of prevalence on shell numbers
+#-- GLMM with a linear effect of prevalence on shell numbers
 # and a random Site effect on the intercept
 
 m1 <- function(){
@@ -22,14 +20,14 @@ m1 <- function(){
 }
 
 # We convert the sites into numbers so that JAGS has a numerical index to take the random effect into account
-data_gopher$Site <- as.numeric(factor(data_gopher$Site))
+gopher$Site <- as.numeric(factor(gopher$Site))
 
-datax_1 <- list(n = nrow(data_gopher),
-              y = data_gopher$shells,
-              x = (data_gopher$prev - mean(data_gopher$prev))/sd(data_gopher$prev), # we scale the prevalence
-              logA = log(data_gopher$Area), # we set offset
-              site = data_gopher$Site, # random effect
-              nbsite = max(data_gopher$Site)) 
+datax_1 <- list(n = nrow(gopher),
+              y = gopher$shells,
+              x = (gopher$prev - mean(gopher$prev))/sd(gopher$prev), # we scale the prevalence
+              logA = log(gopher$Area), # we set offset
+              site = gopher$Site, # random effect
+              nbsite = max(gopher$Site)) 
 
 
 init1_1 <- list(mu.a0 = -3, a1 = -0.5)
