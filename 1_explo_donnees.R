@@ -1,70 +1,69 @@
+#Assignment HAB904B Bayesian Approaches to Variability
 
-# Devoir de l'UE HAB904B Approches bayésiennes de la variabilité 
-
-# Camille Arderius et Lison Chalier
+# Camille Arderius and Lison Chalier
 
 # Article : Ozgul et al. (2009), Upper respiratory tract disease, force of infection, and 
-# effects on survival of gopher tortoises, publié dans Ecological Applications
+# effects on survival of gopher tortoises, published in Ecological Applications
 
 
-# Question : Le nombre de carapaces fraîches (moins de 40 mois d'ancienneté) 
-# retrouvées augmente-t-il avec la séroprévalence de la maladie URTD dans une 
-# population de tortues ?
+# Question: Does the number of fresh shells (less than 40 months old)
+# found increase with the seroprevalence of URTD in a
+# toirtoise population?
 
 
-# 1. IMPORTATION ET EXPLORATION ----
+# 1. IMPORT AND EXPLORATION ----
 
 
 library(readr)
 library(dplyr)
 library(skimr)
 library(ggplot2)
+library(tidyverse)
 
-# Importation
+# Import
 
-df <- read_delim("C:/Users/camar/OneDrive/aEtudes Montpellier/2026-2027/Bayesien/projet3/gopher.csv", 
-                     delim = ";", escape_double = FALSE, trim_ws = TRUE)
+gopher <- read_delim("gopher.csv", delim = ";", 
+                     escape_double = FALSE, trim_ws = TRUE)
 
-# Nettoyage du nom de la première colonne
-names(df)[1] <- "Site"
+# Clearing the name of the first column
+names(gopher)[1] <- "Site"
 
-View(df)
+View(gopher)
 
-# Vérification
-str(df)
-head(df)
-summary(df)
+# Verification
+str(gopher)
+head(gopher)
+summary(gopher)
 
-# Conversion des variables
-df$Site <- as.factor(df$Site)
-df$type <- as.factor(df$type)
-df$year <- as.factor(df$year)
-df$shells <- as.integer(df$shells)
-
-
-
-# Nombre d'observations et valeurs manquantes
-nrow(df)
-colSums(is.na(df)) # il n'y a pas de valeurs manquantes
-
-# Statistiques descriptives
+# Variable conversion
+gopher$Site <- as.factor(gopher$Site)
+gopher$type <- as.factor(gopher$type)
+gopher$year <- as.factor(gopher$year)
+gopher$shells <- as.numeric(gopher$shells)
 
 
-df |>
+
+# Number of observations and missing values
+nrow(gopher)
+colSums(is.na(gopher)) # there are no missing values
+
+# Descriptive statistics
+
+gopher |>
   summarise(
-    moyenne_shells = mean(shells),
-    ecart_type_shells = sd(shells),
+    mean_shells = mean(shells),
+    sd_shells = sd(shells),
     min_shells = min(shells),
     max_shells = max(shells),
-    moyenne_prev = mean(prev),
-    ecart_type_prev = sd(prev),
-    moyenne_area = mean(Area),
-    moyenne_density = mean(density))
+    mean_prev = mean(prev),
+    sd_prev = sd(prev),
+    mean_area = mean(Area),
+    mean_density = mean(density))
 
 
-# Par année
+# Per year
 
-df |>
+gopher |>
   group_by(year) |>
   summarise(
     n = n(),
@@ -77,8 +76,8 @@ df |>
   )
 
 
-# Par site 
-df |>
+# Per site 
+gopher |>
   group_by(Site) |>
   summarise(
     total_shells = sum(shells),
@@ -90,50 +89,33 @@ df |>
   arrange(desc(total_shells))
 
 
-# On a :
+# We have:
 # 10 sites
-# 3 années (2004, 2005 et 2006)
-# 30 observations au total
-# Une observation pour chaque combinaison site-année
+# 3 years (2004, 2005 and 2006)
+# 30 observations in total
+# One observation for each site-year combination
 
-# Au sein d'un même site, l'aire et la densité sont des constantes
+# Within a single site, the area and density are constants
 
 
 
-# Nombre de carapaces par site et par année
-ggplot(df, aes(x = Site, y = shells, fill = year)) +
+# Number of shells per site per year
+
+ggplot(gopher, aes(x = Site, y = shells, fill = year)) +
   geom_col(position = "dodge") +
   labs(
-    title = "Nombre de carapaces par site et par année",
+    title = "Number of shells per site per year",
     x = "Site",
-    y = "Nombre de carapaces",
-    fill = "Année"
+    y = "Number of shells",
+    fill = "Year"
   ) +
+  scale_y_discrete(breaks = seq(0, 9, 1))+
   theme_bw()
 
 
+# Prevalence by site and by year
 
-# Carte thermique
-
-ggplot(df, aes(x = year, y = Site, fill = shells)) +
-  geom_tile(color = "white") +
-  geom_text(aes(label = shells), size = 4) +
-  scale_fill_gradient(
-    low = "white",
-    high = "darkred"
-  ) +
-  labs(
-    title = "Répartition des carapaces par site et par année",
-    x = "Année",
-    y = "Site",
-    fill = "Carapaces"
-  ) +
-  theme_bw()
-
-
-# Prévalence par site et par année
-
-prev_resume <- df |> 
+prev_resume <- gopher |> 
   select(-shells, -type, -Area, -density) |> 
   pivot_wider(
     names_from = year,      
@@ -141,19 +123,18 @@ prev_resume <- df |>
 
 print(prev_resume)
 
-# On observe que : 
-# - CF présente une prévalence constamment élevée, supérieure à 70 %.
-# - BS, FE et Ord présentent une prévalence très faible.
-# - Certains sites présentent des variations importantes entre les années. C'est notamment le cas de FC et Old.
-# - La prévalence de Cent diminue fortement entre 2005 et 2006.
+# We note that:
+# - CF has a consistently high prevalence, exceeding 70 per cent.
+# - BS, FE and Ord have a very low prevalence.
+# - Some sites show significant variations from year to year. This is particularly the case for FC and Old.
+# - The prevalence of Cent fell sharply between 2005 and 2006.
 
 
+# Graphical representation of changes in prevalence by site
 
-# On reconvertit year en variable numérique
+gopher$year <- as.integer(as.character(gopher$year))
 
-df$year <- as.integer(as.character(df$year))
-
-ggplot(df, aes(
+ggplot(gopher, aes(
   x = year,
   y = prev,
   group = Site,
@@ -163,37 +144,20 @@ ggplot(df, aes(
   geom_point(size = 2.5) +
   scale_x_continuous(breaks = 2004:2006) +
   labs(
-    title = "Evolution de la prévalence par site",
-    x = "Année",
-    y = "Prévalence (%)",
+    title = "Changes in prevalence by site",
+    x = "Year",
+    y = "Prevalence (%)",
     color = "Site"
   ) +
   theme_bw()
 
 
+# Relationship between carapace size and prevalence
 
-# carte thermique
+library(ggpmisc)
+gopher$shells <- as.integer(as.character(gopher$shells))
 
-ggplot(df, aes(x = year, y = Site, fill = prev)) +
-  geom_tile(color = "white") +
-  geom_text(aes(label = round(prev, 1)), size = 3.5) +
-  scale_fill_gradient(
-    low = "white",
-    high = "darkblue"
-  ) +
-  labs(
-    title = "Prévalence de la maladie par site et par année",
-    x = "Année",
-    y = "Site",
-    fill = "Prévalence (%)"
-  ) +
-  theme_bw()
-
-
-# Relation entre carapace et prévalence
-
-
-ggplot(df, aes(x = prev, y = shells)) +
+ggplot(gopher, aes(x = prev, y = shells)) +
   geom_point(aes(color = Site), size = 3) +
   geom_smooth(
     aes(group = 1),
@@ -201,60 +165,27 @@ ggplot(df, aes(x = prev, y = shells)) +
     se = TRUE,
     color = "black"
   ) +
+  stat_poly_eq(use_label("eq"))+
   labs(
-    title = "Relation entre prévalence et nombre de carapaces",
-    x = "Prévalence (%)",
-    y = "Nombre de carapaces fraîches",
+    title = "Relationship between prevalence and the number of shells",
+    x = "Prevalence (%)",
+    y = "Number of fresh shells",
     color = "Site"
   ) +
   theme_bw()
 
 
-# Les données suggèrent une relation positive entre la prévalence et le nombre 
-# de carapace même si la dispersion est élevée. l'intervalle de confiance à 95%
-# de la pente de la droite est assez large, surtout pour les valeurs
-# supérieures à 40%
+# The data suggest a positive relationship between prevalence and the number
+# of carapaces, even though the variation is high. The 95 per cent confidence interval
+# for the slope of the line is quite wide, particularly for values
+# above 40 per cent
 
 
-# Il faudrait étudier la relation au sein d'un même site également
 
-library(ggrepel)
+# Investigating the correlation between prevalence and the number of shells
+# within a single site
 
-ggplot(df, aes(x = prev, y = shells,
-               color = Site, group = Site)) +
-  geom_line(alpha = 0.7) +
-  geom_point(size = 3) +
-  geom_text_repel(aes(label = year),
-                  show.legend = FALSE,
-                  size = 3) +
-  labs(
-    title = "Relation entre prévalence et nombre de carapaces",
-    subtitle = "Évolution au sein de chaque site entre 2004 et 2006",
-    x = "Prévalence (%)",
-    y = "Nombre de carapaces",
-    color = "Site"
-  ) +
-  theme_minimal()
-
-
-# Pour plus de lisibilité : 
-
-ggplot(df, aes(x = prev, y = shells)) +
-  geom_line(aes(group = Site), color = "grey50") +
-  geom_point(aes(color = factor(year)), size = 3) +
-  geom_text_repel(aes(label = year), size = 3) +
-  facet_wrap(~ Site) +
-  labs(
-    title = "Relation prévalence – carapaces par site",
-    x = "Prévalence (%)",
-    y = "Nombre de carapaces",
-    color = "Année"
-  ) +
-  theme_minimal()
-
-
-# Exploration de la corrélation
-cor_site <- df |>
+cor_site <- gopher |>
   group_by(Site) |>
   summarise(
     correlation = cor(prev, shells),
@@ -263,125 +194,5 @@ cor_site <- df |>
 
 cor_site
 
-
-
-# Visualisation de l'évolution du nombre de carapaces en parallèle de la prévalence
-
-library(patchwork)
-
-p1 <- ggplot(df, aes(
-  x = year,
-  y = shells,
-  color = Site,
-  group = Site
-)) +
-  geom_line() +
-  geom_point(size = 2.5) +
-  scale_x_continuous(breaks = 2004:2006) +
-  labs(
-    title = "Nombre de carapaces",
-    x = NULL,
-    y = "Carapaces"
-  ) +
-  theme_bw()
-
-p2 <- ggplot(df, aes(
-  x = year,
-  y = prev,
-  color = Site,
-  group = Site
-)) +
-  geom_line() +
-  geom_point(size = 2.5) +
-  scale_x_continuous(breaks = 2004:2006) +
-  labs(
-    title = "Prévalence",
-    x = "Année",
-    y = "Prévalence (%)"
-  ) +
-  theme_bw()
-
-p1 / p2
-
-
-
-# Distribution du nombre de carapaces selon l'année
-
-
-ggplot(df, aes(x = factor(year), y = shells)) +
-  geom_boxplot(
-    notch = TRUE,
-    fill = "lightblue",
-    color = "black"
-  ) +
-  geom_jitter(
-    width = 0.08,
-    height = 0,
-    size = 2,
-    alpha = 0.7
-  ) +
-  labs(
-    title = "Distribution des carapaces selon l'année",
-    x = "Année",
-    y = "Nombre de carapaces"
-  ) +
-  theme_bw()
-
-
-# Distribution de la prévalence selon l'année
-
-
-ggplot(df, aes(x = factor(year), y = prev)) +
-  geom_boxplot(
-    notch = TRUE,
-    fill = "lightgreen",
-    color = "black"
-  ) +
-  geom_jitter(
-    width = 0.08,
-    height = 0,
-    size = 2,
-    alpha = 0.7
-  ) +
-  labs(
-    title = "Distribution de la prévalence selon l'année",
-    x = "Année",
-    y = "Prévalence (%)"
-  ) +
-  theme_bw()
-
-
-# Distribution du nombre de carapaces selon la prévalence (seuil à 25%)
-
-
-df$prev_group <- ifelse(
-  df$prev >= 25,
-  "Forte prévalence",
-  "Faible prévalence"
-)
-
-df$prev_group <- factor(
-  df$prev_group,
-  levels = c("Faible prévalence", "Forte prévalence")
-)
-
-ggplot(df, aes(x = prev_group, y = shells)) +
-  geom_boxplot(
-    notch = TRUE,
-    fill = "lightyellow",
-    color = "black"
-  ) +
-  geom_jitter(
-    width = 0.08,
-    height = 0,
-    size = 2,
-    alpha = 0.7
-  ) +
-  labs(
-    title = "Nombre de carapaces selon le niveau de prévalence",
-    x = "Niveau de prévalence",
-    y = "Nombre de carapaces"
-  ) +
-  theme_bw()
 
 
