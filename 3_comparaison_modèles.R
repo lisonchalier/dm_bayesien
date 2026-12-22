@@ -15,11 +15,11 @@ m0 <- function(){
   sd.a0 ~ dunif(0, 100)
 }
 
-datax_0 <- list(n = nrow(data_gopher),
-                y = data_gopher$shells,
-                logA = log(data_gopher$Area), # offset
-                site = data_gopher$Site, # random effect
-                nbsite = max(data_gopher$Site))
+datax_0 <- list(n = nrow(gopher),
+                y = gopher$shells,
+                logA = log(gopher$Area), # offset
+                site = gopher$Site, # random effect
+                nbsite = max(gopher$Site))
 
 init0_1 <- list(mu.a0 = -3)
 init0_2 <- list(mu.a0 =  0)
@@ -58,12 +58,12 @@ m2 <- function(){
   sd.a0 ~ dunif(0, 100)
 }
 
-datax_2 <- list(n = nrow(data_gopher),
-                y = data_gopher$shells,
-                H = as.numeric(data_gopher$prev >= 25),
-                logA = log(data_gopher$Area), # offset
-                site = data_gopher$Site, # random effect
-                nbsite = max(data_gopher$Site)) 
+datax_2 <- list(n = nrow(gopher),
+                y = gopher$shells,
+                H = as.numeric(gopher$prev >= 25),
+                logA = log(gopher$Area), # offset
+                site = gopher$Site, # random effect
+                nbsite = max(gopher$Site)) 
 
 init2_1 <- list(mu.a0 = -3, a2 = -0.5)
 init2_2 <- list(mu.a0 =  0, a2 =  0)
@@ -103,13 +103,13 @@ m3 <- function(){
   sd.a0 ~ dunif(0, 100)
 }
 
-datax_3 <- list(n = nrow(data_gopher),
-                y = data_gopher$shells,
-                x = as.numeric(scale(data_gopher$prev)),
-                D = as.numeric(scale(data_gopher$density)),   # densité standardisée
-                logA   = log(data_gopher$Area),                    # offset
-                site   = data_gopher$Site,
-                nbsite = max(data_gopher$Site))
+datax_3 <- list(n = nrow(gopher),
+                y = gopher$shells,
+                x = as.numeric(scale(gopher$prev)),
+                D = as.numeric(scale(gopher$density)),   # densité standardisée
+                logA   = log(gopher$Area),                    # offset
+                site   = gopher$Site,
+                nbsite = max(gopher$Site))
 
 init3_1 <- list(mu.a0 = -3, a1 = -0.5, a3 = -0.5)
 init3_2 <- list(mu.a0 =  0, a1 =  0,   a3 =  0)
