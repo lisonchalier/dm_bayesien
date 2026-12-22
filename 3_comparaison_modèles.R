@@ -1,6 +1,6 @@
 ## 3) Model comparison :
 
-# null model: offset + random intercept by site, with no effect of prevalence
+## null model: offset + random intercept by site, with no effect of prevalence
 
 m0 <- function(){
   for(i in 1:n){
@@ -41,6 +41,8 @@ mod0 <- jags(data = datax_0,
 
 mod0
 traceplot(mod0)
+
+# Model m0 converged well (all Rhat ≤ 1.004, large effective sample sizes)
 
 ## Categorical model: high vs low prevalence effect + site random effect
 
@@ -86,6 +88,8 @@ mod2 <- jags(data = datax_2,
 mod2
 traceplot(mod2)
 
+# Model m2 converged well (all Rhat ≤ 1.005, effective sample sizes ≥ 710).
+
 ## Model with density set as a fixed effect
 
 m3 <- function(){
@@ -130,6 +134,8 @@ mod3 <- jags(data = datax_3,
              n.thin = 1)
 mod3
 traceplot(mod3)
+
+# Model m3 converged well (all Rhat ≤ 1.023, effective sample sizes ≥ 160, the lowest being for sd.a0)
 
 ## DICs comparison
 
